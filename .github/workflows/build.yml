@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -49,3 +51,36 @@ jobs:
           # Pre-1.0 builds are untested in-game: mark them as pre-releases.
           [[ "$GITHUB_REF_NAME" == v0.* ]] && FLAGS="--prerelease"
           gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --notes "$NOTES" $FLAGS
+
+      # Nexus Mods upload. Skipped until the repo variable NEXUSMODS_FILE_ID and the
+      # secret NEXUSMODS_API_KEY are set. Adds a new version to an EXISTING Nexus file,
+      # so the mod page and its first file must already exist on Nexus.
+      - name: Check Nexus settings
+        if: startsWith(github.ref, 'refs/tags/v')
+        id: nexus_cfg
+        env:
+          FILE_ID: ${{ vars.NEXUSMODS_FILE_ID }}
+          API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: |
+          if [ -n "$FILE_ID" ] && [ -n "$API_KEY" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "Nexus upload skipped (NEXUSMODS_FILE_ID / NEXUSMODS_API_KEY not set)."; fi
+
+      - name: Nexus changelog
+        if: steps.nexus_cfg.outputs.enabled == 'true'
+        id: nexus_log
+        run: |
+          PREV=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          RANGE="${PREV:+$PREV..}${GITHUB_REF_NAME}"
+          { echo "changelog<<EOF"; git log --no-merges --pretty='format:- %s' "$RANGE" | head -20; echo; echo "EOF"; } >> "$GITHUB_OUTPUT"
+
+      - name: Upload to Nexus Mods
+        if: steps.nexus_cfg.outputs.enabled == 'true'
+        uses: Nexus-Mods/upload-action@v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUSMODS_FILE_ID }}
+          mod_id: ${{ vars.NEXUSMODS_MOD_ID }}
+          filename: ${{ env.ZIP }}
+          version: ${{ github.ref_name }}
+          description: "Automated build. Needs BepInExPack_NomadDrive."
+          changelog: ${{ steps.nexus_log.outputs.changelog }}
+          update_mod_version: true
