@@ -59,7 +59,7 @@ Nomad Drive has no map. This mod adds one, and it only needs to be installed by 
 * **Saved per world.** Places, trail and ground pictures are kept for each world, so they are there when you load your save again.
 * It uses the game's own fonts, buttons and panel colours. No extra files, models or textures.
 
-> **Status: v0.x. Tested in single player on the Early Access Playtest build. Multiplayer, the demo and gamepads are not tested.** Please report anything odd.
+> **Status: v0.x. Checked statically against Steam build 26391437 (3 Nov 2026); in-game test pending. Previously tested in single player on the Early Access Playtest build. Multiplayer, the demo and gamepads are not tested.** Please report anything odd.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

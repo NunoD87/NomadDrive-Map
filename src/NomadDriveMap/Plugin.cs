@@ -22,7 +22,7 @@ namespace NomadDriveMap
     {
         public const string Guid = "com.nunod87.nomaddrive.map";
         public const string Name = "Nomad Drive Map";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
